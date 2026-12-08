@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notification feed</title>
+<style>body{font:1rem/1.5 system-ui;max-width:48rem;margin:3rem auto;padding:0 1rem}li{margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}</style>
+<h1>Notification feed</h1><p id="status" role="status">Loading...</p><ol></ol>
+<script type="module">
+const status = document.querySelector('#status'), list = document.querySelector('ol');
+try {
+  const res = await fetch('./feed.json', {cache:'no-store'});
+  if (!res.ok) throw Error();
+  const entries = await res.json();
+  for (const {time,message} of entries) {
+    const row = document.createElement('li'), stamp = document.createElement('time'), text = document.createElement('pre');
+    stamp.dateTime = time; stamp.textContent = new Date(time).toLocaleString();
+    text.textContent = message; row.append(stamp,text); list.append(row);
+  }
+  status.textContent = entries.length ? 'Newest first' : 'No notifications yet.';
+} catch { status.textContent = 'Could not load notifications. Refresh to retry.'; }
+</script></html>
